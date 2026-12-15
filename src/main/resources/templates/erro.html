@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Erro</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="topbar">
+    <div class="container">
+        <div class="brand">Meu <span>Dinheiro</span></div>
+        <nav class="nav">
+            <a th:href="@{/}">Visão Geral</a>
+            <a th:href="@{/transacoes}">Transações</a>
+            <a th:href="@{/orcamentos}">Orçamento</a>
+            <a th:href="@{/contas}">Conexão Bancária</a>
+            <a th:href="@{/seguranca}">Segurança</a>
+        </nav>
+    </div>
+</div>
+<div class="container">
+    <div class="card">
+        <h1 class="page-title" style="margin-top:0;">Ocorreu um erro</h1>
+        <div class="alert alert-error" th:text="${mensagemErro} ?: 'Erro inesperado.'">Erro</div>
+        <a class="btn" th:href="@{/}">Voltar para a visão geral</a>
+    </div>
+</div>
+</body>
+</html>

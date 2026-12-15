@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Visão Geral</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="topbar">
+    <div class="container">
+        <div class="brand">Meu <span>Dinheiro</span></div>
+        <nav class="nav">
+            <a th:href="@{/}" class="active">Visão Geral</a>
+            <a th:href="@{/transacoes}">Transações</a>
+            <a th:href="@{/orcamentos}">Orçamento</a>
+            <a th:href="@{/contas}">Conexão Bancária</a>
+            <a th:href="@{/seguranca}">Segurança</a>
+        </nav>
+    </div>
+</div>
+
+<div class="container">
+    <h1 class="page-title">Visão geral mensal</h1>
+    <p class="page-sub">Acompanhe receitas, despesas, saldo e o andamento do seu orçamento.</p>
+
+    <div th:if="${seguranca.bloqueado}" class="lock-banner">
+        <strong>Aplicação bloqueada:</strong> alterações (cadastro/remoção) estão bloqueadas. Vá em <a th:href="@{/seguranca}">Segurança</a> para desbloquear.
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+        <form method="get" th:action="@{/}" class="filters">
+            <div class="form-group">
+                <label for="mes">Mês de referência</label>
+                <input type="month" id="mes" name="mes" th:value="${mesSelecionado}">
+            </div>
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn">Atualizar visão</button>
+            </div>
+            <div class="form-group" style="margin-left:auto;">
+                <label>&nbsp;</label>
+                <div class="muted">Exibindo: <strong th:text="${mesLabel}">Mês</strong></div>
+            </div>
+        </form>
+    </div>
+
+    <div class="grid grid-4">
+        <div class="card">
+            <h3>Receitas do mês</h3>
+            <div class="metric green" th:text="${#numbers.formatCurrency(totalReceitas)}">R$ 0,00</div>
+        </div>
+        <div class="card">
+            <h3>Despesas do mês</h3>
+            <div class="metric red" th:text="${#numbers.formatCurrency(totalDespesas)}">R$ 0,00</div>
+        </div>
+        <div class="card">
+            <h3>Saldo do mês</h3>
+            <div class="metric blue" th:text="${#numbers.formatCurrency(saldoMes)}">R$ 0,00</div>
+        </div>
+        <div class="card">
+            <h3>Saldo geral acumulado</h3>
+            <div class="metric" th:text="${#numbers.formatCurrency(saldoGeral)}">R$ 0,00</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Orçamento do mês (limites por categoria)</h2>
+    <div class="card table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Categoria</th>
+                <th>Limite</th>
+                <th>Gasto</th>
+                <th>Utilizado</th>
+                <th>Restante</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(orcamentos)}">
+                <td colspan="6" class="muted">Nenhum orçamento definido para este mês. Cadastre em <a th:href="@{/orcamentos(mes=${mesSelecionado})}">Orçamento</a>.</td>
+            </tr>
+            <tr th:each="s : ${orcamentos}">
+                <td th:text="${s.orcamento.categoria}">Categoria</td>
+                <td th:text="${#numbers.formatCurrency(s.orcamento.limite)}">R$ 0,00</td>
+                <td th:text="${#numbers.formatCurrency(s.totalGasto)}">R$ 0,00</td>
+                <td style="min-width:160px;">
+                    <div class="progress">
+                        <div class="progress-bar"
+                             th:classappend="${s.percentualUtilizado} >= 100 ? ' danger' : (${s.percentualUtilizado} >= 80 ? ' warn' : '')"
+                             th:style="'width:' + (${s.percentualUtilizado} > 100 ? 100 : ${s.percentualUtilizado}) + '%'"></div>
+                    </div>
+                    <small class="muted" th:text="${#numbers.formatDecimal(s.percentualUtilizado,1,2)} + '%'">0%</small>
+                </td>
+                <td th:text="${#numbers.formatCurrency(s.saldoRestante)}"
+                    th:classappend="${s.estourado} ? 'metric red' : ''"
+                    style="font-size:0.95rem; font-weight:600;">R$ 0,00</td>
+                <td>
+                    <span class="badge" th:classappend="${s.estourado} ? 'despesa' : 'ok'"
+                          th:text="${s.estourado} ? 'Estourado' : 'Dentro do limite'">OK</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-title">Transações do mês</h2>
+    <div class="card table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th>Categoria</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+                <th>Impacto no saldo</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(movimentacoes)}">
+                <td colspan="6" class="muted">Nenhuma transação neste mês.</td>
+            </tr>
+            <tr th:each="m : ${movimentacoes}">
+                <td th:text="${#temporals.format(m.data, 'dd/MM/yyyy')}">01/01/2026</td>
+                <td th:text="${m.descricao}">Descrição</td>
+                <td th:text="${m.categoria}">Categoria</td>
+                <td>
+                    <span class="badge" th:classappend="${m.tipo == 'RECEITA'} ? 'receita' : 'despesa'"
+                          th:text="${m.tipo}">TIPO</span>
+                </td>
+                <td th:text="${#numbers.formatCurrency(m.valor)}">R$ 0,00</td>
+                <td th:text="${#numbers.formatCurrency(m.impactoNoSaldo())}"
+                    th:classappend="${m.tipo == 'RECEITA'} ? 'metric green' : 'metric red'"
+                    style="font-size:0.95rem;">R$ 0,00</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid grid-2" style="margin-top: 18px;">
+        <div class="card">
+            <h3>Status de segurança</h3>
+            <p>
+                Estado:
+                <span class="badge" th:classappend="${seguranca.bloqueado} ? 'warn' : 'ok'"
+                      th:text="${seguranca.bloqueado} ? 'BLOQUEADA' : 'DESBLOQUEADA'">DESBLOQUEADA</span>
+            </p>
+            <p class="muted" style="margin-bottom:0;">Proteção por senha: <strong th:text="${seguranca.protecaoSenha} ? 'Ativada' : 'Desativada'"></strong> |
+                Alerta de gastos: <strong th:text="${seguranca.alertaGastos} ? 'Ativado' : 'Desativado'"></strong></p>
+        </div>
+        <div class="card">
+            <h3>Conexão bancária (simulação)</h3>
+            <p th:if="${#lists.isEmpty(contas)}" class="muted">Nenhuma conta cadastrada.</p>
+            <ul th:if="${!#lists.isEmpty(contas)}" style="margin:0; padding-left: 18px;">
+                <li th:each="c : ${contas}" style="margin-bottom:6px;">
+                    <strong th:text="${c.banco}">Banco</strong> -
+                    <span class="badge info" th:text="${c.status}">STATUS</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <p class="footer-note">Dica: use o menu <strong>Transações</strong> para cadastrar/filtrar/remover e <strong>Orçamento</strong> para definir limites. Dados de exemplo são carregados automaticamente no primeiro start.</p>
+</div>
+</body>
+</html>

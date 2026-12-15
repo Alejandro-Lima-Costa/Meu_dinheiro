@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Segurança</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="topbar">
+    <div class="container">
+        <div class="brand">Meu <span>Dinheiro</span></div>
+        <nav class="nav">
+            <a th:href="@{/}">Visão Geral</a>
+            <a th:href="@{/transacoes}">Transações</a>
+            <a th:href="@{/orcamentos}">Orçamento</a>
+            <a th:href="@{/contas}">Conexão Bancária</a>
+            <a th:href="@{/seguranca}" class="active">Segurança</a>
+        </nav>
+    </div>
+</div>
+
+<div class="container">
+    <h1 class="page-title">Segurança e bloqueio</h1>
+    <p class="page-sub">Controle o estado de bloqueio da aplicação e as configurações de segurança.</p>
+
+    <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2 class="section-title" style="margin-top:0;">Estado atual</h2>
+            <p style="font-size:1.1rem;">
+                Aplicação:
+                <span class="badge" th:classappend="${config.bloqueado} ? 'warn' : 'ok'"
+                      th:text="${config.bloqueado} ? 'BLOQUEADA' : 'DESBLOQUEADA'">DESBLOQUEADA</span>
+            </p>
+            <p class="muted">Quando bloqueada, o sistema impede cadastro/remoção de transações e alterações de orçamento (regra demonstrada na camada de serviço/controller).</p>
+            <form th:action="@{/seguranca/bloqueio}" method="post">
+                <button type="submit" class="btn" th:classappend="${config.bloqueado} ? ' btn-success' : ' btn-secondary'"
+                        th:text="${config.bloqueado} ? 'Desbloquear aplicação' : 'Bloquear aplicação'">Alternar</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title" style="margin-top:0;">Configurações</h2>
+            <form th:action="@{/seguranca}" method="post" class="grid" style="gap: 12px;">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="protecaoSenha" th:checked="${config.protecaoSenha}">
+                        Ativar proteção por senha/PIN
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="alertaGastos" th:checked="${config.alertaGastos}">
+                        Ativar alerta de gastos (orçamento)
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label for="pin">PIN (simulação)</label>
+                    <input id="pin" name="pin" type="text" maxlength="20" th:value="${config.pin}" placeholder="Ex.: 1234">
+                </div>
+                <div>
+                    <button type="submit" class="btn">Salvar configurações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px;">
+        <h3 style="margin-top:0;">Como isso ajuda na demonstração de POO</h3>
+        <ul class="muted" style="margin-bottom:0;">
+            <li><strong>Encapsulamento:</strong> o estado <code>bloqueado</code> fica privado e é alterado por métodos como <code>alternarBloqueio()</code>.</li>
+            <li><strong>Classe/Objeto:</strong> <code>SegurancaConfig</code> representa o objeto de configuração carregado e manipulado pelo serviço.</li>
+            <li><strong>Separação de responsabilidades:</strong> Controller recebe a ação, Service aplica regra, Repository persiste.</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

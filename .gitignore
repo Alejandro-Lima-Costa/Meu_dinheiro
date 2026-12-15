@@ -1,0 +1,31 @@
+﻿# Build / Maven
+target/
+*.log
+
+# Banco local (H2 file)
+data/
+*.mv.db
+*.trace.db
+
+# Variáveis de ambiente locais (NÃO versionar)
+.env
+.env.local
+.env.*.local
+
+# IDEs / SO
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Arquivos temporários
+*.tmp
+*.swp
+
+# Pasta local gerada por ferramenta
+.github/modernize/
+

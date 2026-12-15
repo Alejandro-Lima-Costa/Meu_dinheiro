@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Conexão Bancária</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="topbar">
+    <div class="container">
+        <div class="brand">Meu <span>Dinheiro</span></div>
+        <nav class="nav">
+            <a th:href="@{/}">Visão Geral</a>
+            <a th:href="@{/transacoes}">Transações</a>
+            <a th:href="@{/orcamentos}">Orçamento</a>
+            <a th:href="@{/contas}" class="active">Conexão Bancária</a>
+            <a th:href="@{/seguranca}">Segurança</a>
+        </nav>
+    </div>
+</div>
+
+<div class="container">
+    <h1 class="page-title">Conexão bancária</h1>
+    <p class="page-sub">Simulação de conexão de conta bancária com status e sincronização.</p>
+
+    <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+
+    <div class="card" style="margin-bottom: 18px;">
+        <h2 class="section-title" style="margin-top:0;">Cadastrar conta bancária</h2>
+        <form th:action="@{/contas}" method="post" class="form-grid form-grid-4">
+            <div class="form-group">
+                <label for="banco">Banco</label>
+                <input id="banco" name="banco" type="text" maxlength="80" placeholder="Ex.: Banco Demo" required>
+            </div>
+            <div class="form-group">
+                <label for="titular">Titular</label>
+                <input id="titular" name="titular" type="text" maxlength="100" placeholder="Nome do titular" required>
+            </div>
+            <div class="form-group">
+                <label for="numeroConta">Número da conta (opcional)</label>
+                <input id="numeroConta" name="numeroConta" type="text" maxlength="30" placeholder="0001-1 / 12345-6">
+            </div>
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn">Cadastrar conta</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card table-wrap">
+        <h2 class="section-title" style="margin-top:0;">Contas cadastradas</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Banco</th>
+                <th>Titular</th>
+                <th>Conta</th>
+                <th>Status</th>
+                <th>Última sincronização</th>
+                <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(contas)}">
+                <td colspan="6" class="muted">Nenhuma conta bancária cadastrada.</td>
+            </tr>
+            <tr th:each="c : ${contas}">
+                <td th:text="${c.banco}">Banco</td>
+                <td th:text="${c.titular}">Titular</td>
+                <td th:text="${c.numeroConta}">0000</td>
+                <td>
+                    <span class="badge" th:classappend="${c.conectada} ? 'ok' : 'off'" th:text="${c.status}">STATUS</span>
+                </td>
+                <td th:text="${c.ultimaSincronizacao != null ? #temporals.format(c.ultimaSincronizacao, 'dd/MM/yyyy HH:mm') : 'Nunca'}">Nunca</td>
+                <td>
+                    <div class="actions">
+                        <form th:if="${!c.conectada}" th:action="@{/contas/{id}/conectar(id=${c.id})}" method="post" class="inline-form">
+                            <button class="btn btn-success btn-sm" type="submit">Conectar</button>
+                        </form>
+                        <form th:if="${c.conectada}" th:action="@{/contas/{id}/sincronizar(id=${c.id})}" method="post" class="inline-form">
+                            <button class="btn btn-sm" type="submit">Sincronizar</button>
+                        </form>
+                        <form th:if="${c.conectada}" th:action="@{/contas/{id}/desconectar(id=${c.id})}" method="post" class="inline-form">
+                            <button class="btn btn-secondary btn-sm" type="submit">Desconectar</button>
+                        </form>
+                        <form th:action="@{/contas/{id}/excluir(id=${c.id})}" method="post" class="inline-form"
+                              onsubmit="return confirm('Remover esta conta?');">
+                            <button class="btn btn-danger btn-sm" type="submit">Remover</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="footer-note">A sincronização é simulada (atualiza status e horário) para demonstrar o fluxo de conexão.</p>
+</div>
+</body>
+</html>
