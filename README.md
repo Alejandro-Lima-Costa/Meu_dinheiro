@@ -44,7 +44,7 @@ O **Meu Dinheiro** é um gerenciador financeiro mensal que ajuda o usuário a or
   - Spring Data JPA
   - Bean Validation
   - Thymeleaf
-- **Banco de dados:** H2 (padrão, roda sem instalação)
+- **Banco de dados:** PostgreSQL (padrão) — com opção de fallback H2
 - **Maven** (build/execução)
 
 ## 4. Como executar (passo a passo)
@@ -52,8 +52,18 @@ O **Meu Dinheiro** é um gerenciador financeiro mensal que ajuda o usuário a or
 ### Pré-requisitos
 - **Java 21** instalado (`java -version`)
 - **Maven 3.9+** instalado (`mvn -v`)
+- **PostgreSQL** instalado e rodando (padrão do projeto)
 
-### Comandos (Windows / PowerShell)
+### 4.1 Preparar o banco PostgreSQL (uma vez)
+Crie o banco `meudinheiro` (exemplo via `psql`):
+
+```sql
+CREATE DATABASE meudinheiro;
+```
+
+> As credenciais padrão do projeto são `postgres` / `postgres` em `localhost:5432` (veja `.env.example`). Ajuste o `.env` se o seu PostgreSQL usar outras credenciais.
+
+### 4.2 Comandos (Windows / PowerShell)
 No diretório do projeto:
 
 ```powershell
@@ -83,10 +93,6 @@ java -jar target/meu-dinheiro-1.0.0.jar
 
 ### Acessar no navegador
 - Aplicação (interface web): **http://localhost:8080**
-- Console H2 (opcional): **http://localhost:8080/h2-console**
-  - JDBC URL: `jdbc:h2:file:./data/meudinheiro`
-  - User: `sa`
-  - Password: *(vazio)*
 
 ### Como parar
 - Pressione `Ctrl + C` no terminal onde a aplicação estiver rodando.
@@ -97,16 +103,15 @@ O projeto inclui:
 - `.env.example` (**versionado**) — modelo com as chaves de configuração
 - `.env` (**não versionado**, ignorado pelo `.gitignore`) — configuração local
 
-O `application.properties` já possui **valores padrão**, então o projeto roda mesmo sem carregar `.env`. As variáveis (quando definidas no ambiente) sobrescrevem os padrões:
+O `application.properties` já possui **valores padrão**, então o projeto roda mesmo sem carregar `.env` (desde que o PostgreSQL local esteja compatível com os defaults). As variáveis (quando definidas no ambiente) sobrescrevem os padrões:
 
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `SERVER_PORT` | `8080` | Porta HTTP da aplicação |
-| `DB_URL` | `jdbc:h2:file:./data/meudinheiro;...` | URL JDBC do banco |
-| `DB_DRIVER` | `org.h2.Driver` | Driver JDBC |
-| `DB_USERNAME` | `sa` | Usuário do banco |
-| `DB_PASSWORD` | *(vazio)* | Senha do banco |
-| `H2_CONSOLE_ENABLED` | `true` | Habilita console H2 |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/meudinheiro` | URL JDBC do banco |
+| `DB_DRIVER` | `org.postgresql.Driver` | Driver JDBC |
+| `DB_USERNAME` | `postgres` | Usuário do banco |
+| `DB_PASSWORD` | `postgres` | Senha do banco |
 | `JPA_DDL_AUTO` | `update` | Estratégia DDL do Hibernate |
 | `JPA_SHOW_SQL` | `false` | Exibe SQL no log |
 
@@ -168,7 +173,17 @@ Isso facilita a gravação do vídeo e a apresentação do trabalho. Implementa�
 - `service/ResumoFinanceiroServiceImpl` implementa `ResumoFinanceiroService`.
 - `service/FinanceiroService` depende da abstração `ResumoFinanceiroService` (injeção por construtor), reduzindo acoplamento e facilitando troca da implementação.
 
-## 8. Estrutura do projeto (pacotes)
+## 8. Conexão com banco de dados (PostgreSQL)
+
+- **Conexão:** configurada em `src/main/resources/application.properties` via Spring Datasource (`spring.datasource.*`), com valores padrão para PostgreSQL e suporte a sobrescrita por variáveis de ambiente (`.env`).
+- **ORM:** Spring Data JPA + Hibernate mapeiam as entidades do domínio para tabelas automaticamente (`spring.jpa.hibernate.ddl-auto=update`).
+- **Tabelas principais:** `movimentacoes` (Receita/Despesa em SINGLE_TABLE), `orcamentos`, `contas_bancarias`, `seguranca_config`.
+- **Acesso a dados:** repositórios (`JpaRepository`) em `repository/` fazem o CRUD.
+
+### Fallback opcional para H2 (sem instalar PostgreSQL)
+Se quiser rodar sem PostgreSQL, ajuste o `.env` para H2 (modelo comentado no `.env.example`) e use o driver H2 no `pom.xml`.
+
+## 9. Estrutura do projeto (pacotes)
 
 ```text
 src/
@@ -217,7 +232,7 @@ src/
         erro.html
 ```
 
-## 9. Endpoints úteis (web e API)
+## 10. Endpoints úteis (web e API)
 
 ### Interface Web (Thymeleaf)
 - `GET /` - visão geral mensal
@@ -249,19 +264,6 @@ Exemplo de payload para `POST /api/transacoes`:
 }
 ```
 
-## 10. Trocar de H2 para PostgreSQL (opcional)
-
-O projeto já vem pronto para H2. Para usar PostgreSQL:
-
-1. Crie um banco no PostgreSQL (ex.: `meudinheiro`).
-2. No `pom.xml`, descomente a dependência do `postgresql`.
-3. Defina as variáveis de ambiente (ou ajuste o `.env`) com:
-   - `DB_URL=jdbc:postgresql://localhost:5432/meudinheiro`
-   - `DB_DRIVER=org.postgresql.Driver`
-   - `DB_USERNAME=postgres`
-   - `DB_PASSWORD=postgres`
-4. Rode novamente com `mvn spring-boot:run`.
-
 ## 11. Sugestão de roteiro para o vídeo (POO + demo)
 
 1. Mostrar a tela inicial com dados carregados (visão geral mensal).
@@ -275,3 +277,4 @@ O projeto já vem pronto para H2. Para usar PostgreSQL:
    - `ImpactoFinanceiro` e `ResumoFinanceiroService` (interfaces/abstração)
    - encapsulamento nas entidades (`private` + validações/métodos)
    - `DadosIniciaisConfig` criando objetos do domínio (seed)
+8. Mostrar a conexão com o banco PostgreSQL (`application.properties`/`.env` + tabelas criadas pelo JPA).
