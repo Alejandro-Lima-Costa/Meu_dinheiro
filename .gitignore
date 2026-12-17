@@ -29,3 +29,7 @@ Thumbs.db
 # Pasta local gerada por ferramenta
 .github/modernize/
 
+
+# Logs locais
+*.log
+

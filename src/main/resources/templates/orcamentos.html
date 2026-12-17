@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,6 +16,12 @@
             <a th:href="@{/orcamentos}" class="active">Orçamento</a>
             <a th:href="@{/contas}">Conexão Bancária</a>
             <a th:href="@{/seguranca}">Segurança</a>
+            <div class="user-menu">
+                <span class="user-name" sec:authentication="name"></span>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="logout-btn">Sair</button>
+                </form>
+            </div>
         </nav>
     </div>
 </div>

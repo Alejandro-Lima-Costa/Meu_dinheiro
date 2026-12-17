@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Verificar e-mail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth-body">
+<div class="auth-split">
+    <aside class="auth-brand">
+        <div class="auth-logo">Meu <span>Dinheiro</span></div>
+        <h1>Confirme seu e-mail.</h1>
+        <p>Enviamos um código de 6 dígitos para proteger sua conta.</p>
+        <ul>
+            <li>✓ Código válido por 10 minutos</li>
+            <li>✓ Limite de 5 tentativas</li>
+            <li>✓ Reenvio disponível</li>
+        </ul>
+        <small>Java 21 + Spring Boot + POO</small>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card">
+            <h2>Verificação de e-mail</h2>
+            <p class="auth-subtitle" th:text="'Digite o código enviado para ' + ${email}">Digite o código enviado.</p>
+
+            <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+            <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+
+            <form th:action="@{/verificar}" method="post" class="auth-form">
+                <input type="hidden" name="email" th:value="${email}">
+                <div class="form-group">
+                    <label for="codigo">Código de verificação</label>
+                    <input type="text" id="codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}"
+                           maxlength="6" minlength="6" placeholder="000000" required autocomplete="one-time-code">
+                </div>
+                <button type="submit" class="btn auth-submit">Confirmar e-mail</button>
+            </form>
+
+            <form th:action="@{/verificar/reenviar}" method="post" class="auth-resend">
+                <input type="hidden" name="email" th:value="${email}">
+                <button type="submit" class="btn btn-secondary btn-sm">Reenviar código</button>
+            </form>
+
+            <div th:if="${modoDemo}" class="demo-credentials">
+                <strong>Modo demonstração:</strong>
+                <a th:href="@{/email-demo(email=${email})}">ver caixa de e-mails locais</a>
+            </div>
+
+            <p class="auth-footer-link"><a th:href="@{/login}">Voltar para login</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Nova senha</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth-body">
+<div class="auth-split">
+    <aside class="auth-brand">
+        <div class="auth-logo">Meu <span>Dinheiro</span></div>
+        <h1>Nova senha.</h1>
+        <p>Escolha uma senha segura para acessar sua conta.</p>
+        <ul>
+            <li>✓ Etapa 3 de 3</li>
+            <li>✓ Mínimo de 6 caracteres</li>
+            <li>✓ Hash BCrypt no banco</li>
+        </ul>
+        <small>Java 21 + Spring Boot + POO</small>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card">
+            <h2>Definir nova senha</h2>
+            <p class="auth-subtitle" th:text="'Conta: ' + ${email}">Conta</p>
+
+            <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+            <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+
+            <form th:action="@{/recuperar/nova-senha}" method="post" class="auth-form" id="formNovaSenha">
+                <input type="hidden" name="email" th:value="${email}">
+                <input type="hidden" name="codigo" th:value="${codigo}">
+                <div class="form-group">
+                    <label for="senha">Nova senha</label>
+                    <div class="password-field">
+                        <input type="password" id="senha" name="senha" minlength="6" placeholder="Mínimo 6 caracteres" required>
+                        <button type="button" class="toggle-password" data-target="senha" aria-label="Mostrar senha">👁</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmacaoSenha">Confirmar nova senha</label>
+                    <div class="password-field">
+                        <input type="password" id="confirmacaoSenha" name="confirmacaoSenha" minlength="6" placeholder="Repita a nova senha" required>
+                        <button type="button" class="toggle-password" data-target="confirmacaoSenha" aria-label="Mostrar senha">👁</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn auth-submit">Salvar nova senha</button>
+            </form>
+
+            <p class="auth-footer-link"><a th:href="@{/login}">Voltar para login</a></p>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/auth.js}"></script>
+<script>
+    document.getElementById('formNovaSenha').addEventListener('submit', function (e) {
+        const s = document.getElementById('senha').value;
+        const c = document.getElementById('confirmacaoSenha').value;
+        if (s !== c) {
+            e.preventDefault();
+            alert('As senhas não conferem.');
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-﻿# Meu Dinheiro (Java 21 + Spring Boot)
+# Meu Dinheiro (Java 21 + Spring Boot)
 
 Projeto completo de **controle financeiro mensal** desenvolvido em **Java 21** com **Spring Boot**, com interface web (Thymeleaf) e API REST simples. O projeto foi estruturado para ser fácil de rodar localmente e para demonstrar conceitos de **Programação Orientada a Objetos (POO)** em um trabalho acadêmico.
 
@@ -8,6 +8,13 @@ O **Meu Dinheiro** é um gerenciador financeiro mensal que ajuda o usuário a or
 
 ## 2. Funcionalidades
 
+- **Autenticação de usuários**
+  - Cadastro com nome, e-mail, senha e confirmação
+  - Senha armazenada como hash BCrypt
+  - Verificação de e-mail por código de 6 dígitos (expiração, limite de tentativas e reenvio)
+  - Login por e-mail, mostrar/ocultar senha, logout e proteção das telas do sistema
+  - Recuperação de senha em 3 etapas (e-mail → código → nova senha)
+  - Envio real por SMTP ou caixa de demonstração local (`/email-demo`)
 - **Visão geral mensal (dashboard)**
   - Resumo de receitas do mês
   - Resumo de despesas do mês
@@ -44,6 +51,8 @@ O **Meu Dinheiro** é um gerenciador financeiro mensal que ajuda o usuário a or
   - Spring Data JPA
   - Bean Validation
   - Thymeleaf
+  - Spring Security (autenticação/proteção das rotas)
+  - Spring Mail (envio de códigos por SMTP)
 - **Banco de dados:** PostgreSQL (padrão) — com opção de fallback H2
 - **Maven** (build/execução)
 
@@ -114,6 +123,16 @@ O `application.properties` já possui **valores padrão**, então o projeto roda
 | `DB_PASSWORD` | `postgres` | Senha do banco |
 | `JPA_DDL_AUTO` | `update` | Estratégia DDL do Hibernate |
 | `JPA_SHOW_SQL` | `false` | Exibe SQL no log |
+| `APP_MAIL_SMTP_ENABLED` | `false` | `true` envia e-mails por SMTP; `false` usa a caixa demo |
+| `MAIL_HOST` | `localhost` | Servidor SMTP |
+| `MAIL_PORT` | `587` | Porta SMTP |
+| `MAIL_USERNAME` | vazio | Usuário SMTP |
+| `MAIL_PASSWORD` | vazio | Senha/senha de app SMTP |
+| `APP_MAIL_FROM` | `meudinheiro@local` | Remetente dos e-mails |
+| `APP_MAIL_SMTP_AUTH` | `false` | Autenticação SMTP |
+| `APP_MAIL_STARTTLS` | `true` | STARTTLS SMTP |
+| `APP_AUTH_CODIGO_MINUTOS` | `10` | Validade do código de verificação |
+| `APP_AUTH_RESET_MINUTOS` | `15` | Validade do código de recuperação |
 
 > O Spring Boot não carrega automaticamente arquivos `.env`; por isso o `application.properties` usa a sintaxe `${VAR:default}`. Para usar o `.env`, exporte/carregue as variáveis no terminal antes de executar (comando de exemplo na seção 4).
 
@@ -177,7 +196,7 @@ Isso facilita a gravação do vídeo e a apresentação do trabalho. Implementa�
 
 - **Conexão:** configurada em `src/main/resources/application.properties` via Spring Datasource (`spring.datasource.*`), com valores padrão para PostgreSQL e suporte a sobrescrita por variáveis de ambiente (`.env`).
 - **ORM:** Spring Data JPA + Hibernate mapeiam as entidades do domínio para tabelas automaticamente (`spring.jpa.hibernate.ddl-auto=update`).
-- **Tabelas principais:** `movimentacoes` (Receita/Despesa em SINGLE_TABLE), `orcamentos`, `contas_bancarias`, `seguranca_config`.
+- **Tabelas principais:** `movimentacoes` (Receita/Despesa em SINGLE_TABLE), `orcamentos`, `contas_bancarias`, `seguranca_config`, `usuarios`, `tokens_recuperacao_senha`, `emails_demo`.
 - **Acesso a dados:** repositórios (`JpaRepository`) em `repository/` fazem o CRUD.
 
 ### Fallback opcional para H2 (sem instalar PostgreSQL)
@@ -192,7 +211,11 @@ src/
       MeuDinheiroApplication.java
       config/
         DadosIniciaisConfig.java
+        SegurancaSenhaConfig.java       (BCrypt)
+        SegurancaWebConfig.java         (rotas protegidas)
+        UsuarioInicialConfig.java       (usuário demo)
       controller/
+        AuthController.java
         DashboardController.java
         TransacaoController.java
         OrcamentoController.java
@@ -208,11 +231,17 @@ src/
         OrcamentoMensal.java
         ContaBancaria.java
         SegurancaConfig.java
+        Usuario.java                    (autenticação)
+        TokenRecuperacaoSenha.java      (recuperação)
+        EmailDemo.java                  (caixa demo)
       repository/
         MovimentacaoFinanceiraRepository.java
         OrcamentoMensalRepository.java
         ContaBancariaRepository.java
         SegurancaConfigRepository.java
+        UsuarioRepository.java
+        TokenRecuperacaoSenhaRepository.java
+        EmailDemoRepository.java
       service/
         ResumoFinanceiroService.java    (interface)
         ResumoFinanceiroServiceImpl.java
@@ -220,10 +249,16 @@ src/
         OrcamentoService.java
         ContaBancariaService.java
         SegurancaService.java
+        AuthService.java
+        EmailService.java
+        UsuarioDetailsService.java
     resources/
       application.properties
       static/css/style.css
+      static/css/auth.css
+      static/js/auth.js
       templates/
+        auth/                 (login, cadastro, verificar, recuperação, caixa demo)
         index.html
         transacoes.html
         orcamentos.html
@@ -232,9 +267,50 @@ src/
         erro.html
 ```
 
-## 10. Endpoints úteis (web e API)
+## 10. Autenticação, verificação de e-mail e recuperação de senha
+
+O projeto agora possui um fluxo completo de autenticação protegendo todas as telas do sistema (exceto login, cadastro, verificação, recuperação e arquivos estáticos).
+
+### Usuário de demonstração
+- **E-mail:** `demo@meudinheiro.com`
+- **Senha:** `Demo@123`
+- Criado automaticamente na primeira execução (`config/UsuarioInicialConfig`) já com e-mail verificado.
+
+### Telas/fluxos disponíveis
+- `/login` — login com e-mail e senha, campo de senha com mostrar/ocultar, link “Esqueci minha senha” e link de cadastro.
+- `/cadastro` — nome completo, e-mail, senha e confirmação; valida e-mail duplicado e senhas; salva senha com hash BCrypt.
+- `/verificar` — código de 6 dígitos enviado por e-mail (10 minutos, máximo de 5 tentativas, reenvio disponível). O acesso ao sistema fica bloqueado até a verificação.
+- `/recuperar` → `/recuperar/codigo` → `/recuperar/nova-senha` — recuperação em 3 etapas (solicitação, código de 6 dígitos válido por 15 minutos, nova senha).
+- `/email-demo` — caixa de entrada local usada no **modo demonstração** (quando não há SMTP configurado).
+
+### Envio de e-mail (SMTP + modo demo)
+- Configuração em `application.properties` / `.env`:
+  - `APP_MAIL_SMTP_ENABLED=true` para envio real via SMTP.
+  - `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `APP_MAIL_FROM`.
+- Quando `APP_MAIL_SMTP_ENABLED=false` (padrão), o sistema salva os e-mails na tabela `emails_demo` e permite visualizar os códigos em `/email-demo?email=...`.
+
+### Segurança
+- Spring Security com login por e-mail, BCrypt, sessão e logout.
+- Usuários não verificados não conseguem autenticar (`service/UsuarioDetailsService`).
+- Tokens de recuperação são armazenados como hash SHA-256 (`domain/TokenRecuperacaoSenha`).
+
+## 11. Endpoints úteis (web e API)
+
+> Todas as rotas abaixo exigem login, exceto `/login`, `/cadastro`, `/verificar`, `/recuperar/**` e `/email-demo`. A API REST também usa a sessão autenticada.
 
 ### Interface Web (Thymeleaf)
+
+#### Autenticação (públicas)
+- `GET /login` / `POST /login` - entrar com e-mail e senha
+- `GET /cadastro` / `POST /cadastro` - criar conta
+- `GET /verificar` / `POST /verificar` / `POST /verificar/reenviar` - verificar e-mail
+- `GET /recuperar` / `POST /recuperar` - solicitar código de recuperação
+- `GET /recuperar/codigo` / `POST /recuperar/codigo` - conferir código
+- `GET /recuperar/nova-senha` / `POST /recuperar/nova-senha` - definir nova senha
+- `GET /email-demo` - caixa local de e-mails (apenas no modo demonstração)
+- `POST /logout` - encerrar sessão
+
+#### Área protegida
 - `GET /` - visão geral mensal
 - `GET /transacoes` - listagem/filtro de transações
 - `POST /transacoes` - cadastrar transação
@@ -264,7 +340,7 @@ Exemplo de payload para `POST /api/transacoes`:
 }
 ```
 
-## 11. Sugestão de roteiro para o vídeo (POO + demo)
+## 12. Sugestão de roteiro para o vídeo (POO + demo)
 
 1. Mostrar a tela inicial com dados carregados (visão geral mensal).
 2. Cadastrar uma **receita** e uma **despesa** em Transações e voltar ao dashboard para ver o saldo mudar.

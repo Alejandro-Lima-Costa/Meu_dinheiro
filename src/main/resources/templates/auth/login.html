@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Entrar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth-body">
+<div class="auth-split">
+    <aside class="auth-brand">
+        <div class="auth-logo">Meu <span>Dinheiro</span></div>
+        <h1>Seu dinheiro,<br>sob controle.</h1>
+        <p>Acompanhe receitas, despesas, saldo e orçamento mensal em um só lugar.</p>
+        <ul>
+            <li>✓ Visão geral mensal</li>
+            <li>✓ Transações e categorias</li>
+            <li>✓ Orçamento por categoria</li>
+            <li>✓ Conexão bancária (simulação)</li>
+        </ul>
+        <small>Java 21 + Spring Boot + POO</small>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card">
+            <h2>Bem-vindo de volta</h2>
+            <p class="auth-subtitle">Entre com sua conta para continuar.</p>
+
+            <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+            <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+
+            <form th:action="@{/login}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" placeholder="voce@exemplo.com"
+                           th:value="${email}" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="senha">Senha</label>
+                    <div class="password-field">
+                        <input type="password" id="senha" name="senha" placeholder="Sua senha"
+                               required autocomplete="current-password">
+                        <button type="button" class="toggle-password" data-target="senha" aria-label="Mostrar senha">👁</button>
+                    </div>
+                </div>
+                <div class="auth-links-row">
+                    <a th:href="@{/recuperar}">Esqueci minha senha</a>
+                </div>
+                <button type="submit" class="btn auth-submit">Entrar</button>
+            </form>
+
+            <p class="auth-footer-link">Ainda não tem conta? <a th:href="@{/cadastro}">Criar uma conta</a></p>
+
+            <div th:if="${modoDemo}" class="demo-credentials">
+                <strong>Conta de demonstração:</strong>
+                <span>demo@meudinheiro.com / Demo@123</span>
+            </div>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/auth.js}"></script>
+</body>
+</html>

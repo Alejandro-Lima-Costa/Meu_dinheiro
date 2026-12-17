@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Recuperar senha</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth-body">
+<div class="auth-split">
+    <aside class="auth-brand">
+        <div class="auth-logo">Meu <span>Dinheiro</span></div>
+        <h1>Recupere seu acesso.</h1>
+        <p>Informe seu e-mail para receber um código de recuperação de senha.</p>
+        <ul>
+            <li>✓ Código de 6 dígitos</li>
+            <li>✓ Válido por 15 minutos</li>
+            <li>✓ Senha salva com hash seguro</li>
+        </ul>
+        <small>Java 21 + Spring Boot + POO</small>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card">
+            <h2>Esqueci minha senha</h2>
+            <p class="auth-subtitle">Enviaremos as instruções para o seu e-mail.</p>
+
+            <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+            <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+
+            <form th:action="@{/recuperar}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="email">E-mail cadastrado</label>
+                    <input type="email" id="email" name="email" placeholder="voce@exemplo.com" required autocomplete="username">
+                </div>
+                <button type="submit" class="btn auth-submit">Enviar código</button>
+            </form>
+
+            <div th:if="${modoDemo}" class="demo-credentials">
+                <strong>Modo demonstração:</strong>
+                <a th:href="@{/email-demo}">ver caixa de e-mails locais</a>
+            </div>
+
+            <p class="auth-footer-link"><a th:href="@{/login}">Voltar para login</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - E-mails (modo demo)</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth-body">
+<div class="auth-split">
+    <aside class="auth-brand">
+        <div class="auth-logo">Meu <span>Dinheiro</span></div>
+        <h1>Caixa local de e-mails.</h1>
+        <p>Esta tela existe apenas para demonstração, quando não há SMTP configurado.</p>
+        <ul>
+            <li>✓ Códigos de verificação</li>
+            <li>✓ Códigos de recuperação</li>
+            <li>✓ Últimos 20 e-mails</li>
+        </ul>
+        <small>Configure SMTP para envio real</small>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card">
+            <h2>E-mails enviados</h2>
+            <p class="auth-subtitle" th:text="'Destinatário: ' + ${destinatario}">Destinatário</p>
+
+            <form th:action="@{/email-demo}" method="get" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Consultar e-mails de:</label>
+                    <input type="email" id="email" name="email" th:value="${destinatario}" required>
+                </div>
+                <button type="submit" class="btn btn-sm">Consultar</button>
+            </form>
+
+            <div style="margin-top:16px;">
+                <div th:if="${#lists.isEmpty(emails)}" class="alert alert-error">Nenhum e-mail enviado para este destinatário.</div>
+                <div th:each="e : ${emails}" class="email-demo-item">
+                    <strong th:text="${e.assunto}">Assunto</strong>
+                    <small th:text="${#temporals.format(e.enviadoEm, 'dd/MM/yyyy HH:mm:ss')}">Data</small>
+                    <p th:text="${e.mensagem}">Mensagem</p>
+                </div>
+            </div>
+
+            <p class="auth-footer-link"><a th:href="@{/login}">Voltar para login</a></p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

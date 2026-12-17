@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Dinheiro - Criar conta</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body class="auth-body">
+<div class="auth-split">
+    <aside class="auth-brand">
+        <div class="auth-logo">Meu <span>Dinheiro</span></div>
+        <h1>Comece agora.</h1>
+        <p>Crie sua conta e organize seu controle financeiro mensal.</p>
+        <ul>
+            <li>✓ Cadastro com validação</li>
+            <li>✓ Senha armazenada com hash seguro</li>
+            <li>✓ Verificação por código de 6 dígitos</li>
+        </ul>
+        <small>Java 21 + Spring Boot + POO</small>
+    </aside>
+
+    <main class="auth-panel">
+        <div class="auth-card">
+            <h2>Criar conta</h2>
+            <p class="auth-subtitle">Preencha os dados abaixo.</p>
+
+            <div th:if="${erro}" class="alert alert-error" th:text="${erro}"></div>
+            <div th:if="${sucesso}" class="alert alert-success" th:text="${sucesso}"></div>
+
+            <form th:action="@{/cadastro}" method="post" class="auth-form" id="formCadastro">
+                <div class="form-group">
+                    <label for="nome">Nome completo</label>
+                    <input type="text" id="nome" name="nome" maxlength="120" placeholder="Seu nome completo"
+                           th:value="${nome}" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" maxlength="150" placeholder="voce@exemplo.com"
+                           th:value="${email}" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="senha">Senha</label>
+                    <div class="password-field">
+                        <input type="password" id="senha" name="senha" minlength="6" placeholder="Mínimo 6 caracteres" required>
+                        <button type="button" class="toggle-password" data-target="senha" aria-label="Mostrar senha">👁</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="confirmacaoSenha">Confirmar senha</label>
+                    <div class="password-field">
+                        <input type="password" id="confirmacaoSenha" name="confirmacaoSenha" minlength="6" placeholder="Repita a senha" required>
+                        <button type="button" class="toggle-password" data-target="confirmacaoSenha" aria-label="Mostrar senha">👁</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn auth-submit">Cadastrar</button>
+            </form>
+
+            <p class="auth-footer-link">Já tem conta? <a th:href="@{/login}">Entrar</a></p>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/auth.js}"></script>
+<script>
+    document.getElementById('formCadastro').addEventListener('submit', function (e) {
+        const s = document.getElementById('senha').value;
+        const c = document.getElementById('confirmacaoSenha').value;
+        if (s !== c) {
+            e.preventDefault();
+            alert('As senhas não conferem.');
+        }
+    });
+</script>
+</body>
+</html>
